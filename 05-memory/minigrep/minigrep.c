@@ -19,14 +19,17 @@ void file_grep(const char* path, pcre *re) {
     struct stat st;
     if (fstat(fd, &st) == -1) {
         fprintf(stderr, "FILE ERROR");
+        close(fd);
         return;
     }
 
     char* data = mmap(NULL, st.st_size, PROT_READ, MAP_PRIVATE, fd ,0);
     if (data == MAP_FAILED) {
         fprintf(stderr, "MMAP ERROR");
+        close(fd);
         return;
     }
+    close(fd);
     char* start = data;
     char* end = data + st.st_size;
     int l = 1;
@@ -44,7 +47,7 @@ void file_grep(const char* path, pcre *re) {
             printf("%s:%d:", path, l);
             fwrite(start, 1, length, stdout);
         }
-        if (*str == '\n') {
+        if (str && *str == '\n') {
             start = str + 1;
             l++;
         } else {
@@ -95,5 +98,6 @@ int main(int argc, char* argv[]) {
     }
 
     dir_grep(dir, re);
+    pcre_free(re);
     return 0;
 }
