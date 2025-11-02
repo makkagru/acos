@@ -43,7 +43,8 @@ void file_grep(const char* path, pcre *re) {
         }
 
         int ovec[3];
-        if (pcre_exec(re, NULL, start, end - start, 0, 0, ovec, 3) >= 0) {
+        int line_len = str ? (str - start) : (end - start);
+        if (pcre_exec(re, NULL, start, line_len, 0, 0, ovec, 3) >= 0) {
             printf("%s:%d:", path, l);
             fwrite(start, 1, length, stdout);
         }
