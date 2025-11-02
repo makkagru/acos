@@ -9,7 +9,7 @@
 #include <dirent.h>
 
 
-void file_grep(char* path, const pcre *re) {
+void file_grep(const char* path, pcre *re) {
     int fd = open(path, O_RDONLY);
     if (fd == -1) {
         fprintf(stderr, "FILE ERROR");
@@ -55,7 +55,7 @@ void file_grep(char* path, const pcre *re) {
     munmap(data, st.st_size);
 }
 
-void dir_grep(char* dir_path, pcre *re) { 
+void dir_grep(const char* dir_path, pcre *re) { 
     DIR *dir = opendir(dir_path);
     if (!dir) {
         fprintf(stderr, "DIR ERROR");
