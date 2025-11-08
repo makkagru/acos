@@ -89,13 +89,13 @@ static ssize_t lines(const char* path) {
     if (!f) {
         return -1;
     }
-    ssize_t lines = 0;
+    ssize_t lines_count = 0;
     char buf[4096];
     while (fgets(buf, sizeof(buf), f)) {
-        ++lines;
+        ++lines_count;
     }
     fclose(f);
-    return lines;
+    return lines_count;
 }
 
 static version_t get_ver(const char* path, version_t version, returned_value_t returned_value) {
@@ -136,8 +136,8 @@ version_t storage_set(storage_t* storage, storage_key_t key, storage_value_t val
     }
     fclose(f);
 
-    ssize_t lines = lines(path);
-    return (version_t)lines;
+    ssize_t lines_count = lines(path);
+    return (version_t)lines_count;
 }
 
 version_t storage_get(storage_t* storage, storage_key_t key, returned_value_t returned_value) {
@@ -152,8 +152,8 @@ version_t storage_get(storage_t* storage, storage_key_t key, returned_value_t re
         return 0;
     }
 
-    ssize_t lines = lines(path);
-    version_t ver = (version_t)lines;
+    ssize_t lines_count = lines(path);
+    version_t ver = (version_t)lines_count;
     version_t got = get_ver(path, ver, returned_value);
     if (got == ver) {
         return ver;
