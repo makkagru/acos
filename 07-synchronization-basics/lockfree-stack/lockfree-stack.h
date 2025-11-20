@@ -49,6 +49,10 @@ int lfstack_pop(lfstack_t *stack, uintptr_t *value) {
       break;
     }
     head = tmp;
+    if (head == NULL) {
+      *value = 0;
+      return 0;
+    }
   }
   
   *value = head->value;
