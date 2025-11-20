@@ -29,7 +29,6 @@ int lfstack_push(lfstack_t *stack, uintptr_t value) {
     old = atomic_load(&stack->head);
     new_n->next = old;
   } while (!atomic_compare_exchange_weak(&stack->head, &old, new_n));
-  free(old);
   return 0;
 }
 
