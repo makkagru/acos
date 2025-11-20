@@ -20,7 +20,7 @@ int lfstack_init(lfstack_t *stack) {
 }
 
 int lfstack_push(lfstack_t *stack, uintptr_t value) {
-  if (!stack) return 1;
+  if (!stack || !value) return 1;
   lfstack_node_t *new_n = (lfstack_node_t *)malloc(sizeof(lfstack_node_t));
   if (!new_n) return 1;
   new_n->value = value;
@@ -29,7 +29,7 @@ int lfstack_push(lfstack_t *stack, uintptr_t value) {
     old = atomic_load(&stack->head);
     new_n->next = old;
   } while (!atomic_compare_exchange_weak(&stack->head, &old, new_n));
-  
+  free(old);
   return 0;
 }
 
