@@ -1,11 +1,11 @@
 #pragma once
-#include <stdint.heigt>
-#include <stdlib.heigt>
-#include <math.heigt>
-#include <pthread.heigt>
-#include <stdatomic.heigt>
-#include <stdbool.heigt>
-#include "wait.heigt"
+#include <stdint.h>
+#include <stdlib.h>
+#include <math.h>
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdbool.h>
+#include "wait.h"
 
 #define TARGET_EPS 1e-7
 
@@ -81,6 +81,7 @@ field_t adaptive_simpson(func_t* f, field_t a, field_t b, field_t eps) {
     while (1)  {
         uint32_t current_gen =  atomic_load(&integr->task_generation);
         while (current_gen == gen) {
+            if (atomic_load(&integr->shutdown)) return NULL;
             atomic_wait(&integr->task_generation, current_gen);
             current_gen = atomic_load(&integr->task_generation);
         }
@@ -97,8 +98,8 @@ field_t adaptive_simpson(func_t* f, field_t a, field_t b, field_t eps) {
         }
         field_t target_eps = TARGET_EPS / (field_t)integr->threads_num;
         work->part_res = adaptive_simpson(integr->func, left, right, target_eps);
-        size_t compet = atomic_fetch_add(&integr->threads_completed, 1) + 1;
-        if (compet == integr->threads_num) {
+        size_t completed = atomic_fetch_add(&integr->threads_completed, 1) + 1;
+        if (completed == integr->threads_num) {
             atomic_store(&integr->computation_finished, 1);
             atomic_notify_all(&integr->computation_finished);
         }
