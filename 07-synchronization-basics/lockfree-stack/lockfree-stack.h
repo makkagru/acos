@@ -51,10 +51,11 @@ int lfstack_pop(lfstack_t *stack, uintptr_t *value) {
 
 int lfstack_destroy(lfstack_t *stack) {
   if (!stack) return 1;
-  uintptr_t tmp;
-  while (atomic_load(&stack->head) != NULL) {
-    lfstack_pop(stack, &tmp);
-  }
-  
+  lfstack_node_t *curr = atomic_load_explicit(&stack->head, memory_order_relaxed);
+  while (curr != NULL) {
+      lfstack_node_t *tmp = curr;
+      curr = curr->next;
+      free(tmp);
+  }  
   return 0;
 }
